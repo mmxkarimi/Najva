@@ -1,0 +1,84 @@
+<resources>
+    <string name="app_name">نجوا</string>
+    <string name="ime_label">صدای نجوا</string>
+    <string name="subtype_international">بین‌المللی</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_subtitle">ورودی صوتی آرام برای صفحه‌کلید شما</string>
+    <string name="section_keyboard_setup">صفحه‌کلید</string>
+    <string name="section_speech_input">زبان ورودی صوتی</string>
+    <string name="section_feel">حس لمسی</string>
+    <string name="section_more">بیشتر</string>
+
+    <!-- Keyboard Setup States -->
+    <string name="setup_status_active_title">آماده به کار</string>
+    <string name="setup_status_active_desc">صدای نجوا فعال است و به‌عنوان صفحه‌کلید فعلی انتخاب شده است.</string>
+    <string name="setup_status_enabled_title">فعال شده، انتخاب نشده</string>
+    <string name="setup_status_enabled_desc">برای استفاده در هر کادر متن، از انتخابگر صفحه‌کلید به نجوا بروید.</string>
+    <string name="setup_status_disabled_title">فعال‌سازی صدای نجوا</string>
+    <string name="setup_status_disabled_desc">صدای نجوا را در تنظیمات صفحه‌کلید سیستم روشن کنید تا در منوی ورودی نمایش داده شود.</string>
+    <string name="action_enable_keyboard">تنظیمات صفحه‌کلید</string>
+    <string name="action_select_keyboard">انتخاب صفحه‌کلید</string>
+
+    <!-- Language Setting -->
+    <string name="language_english_label">English</string>
+    <string name="language_english_desc">ورودی صوتی به زبان انگلیسی</string>
+    <string name="language_persian_label">فارسی</string>
+    <string name="language_persian_desc">ورودی صوتی به زبان فارسی</string>
+    <string name="language_footer_note">از نوار صفحه‌کلید نیز می‌توانید به‌سرعت بین فارسی و انگلیسی جابه‌جا شوید.</string>
+
+    <!-- Haptics Setting -->
+    <string name="haptics_title">لرزش ملایم</string>
+    <string name="haptics_desc">بازخورد لمسی ظریف هنگام لمس میکروفون و تغییر زبان</string>
+
+    <!-- About Navigation & Screen -->
+    <string name="about_row_title">درباره نجوا</string>
+    <string name="about_row_desc">معنی نام، نسخه و توضیحات پیش‌نمایش</string>
+    <string name="about_title">درباره</string>
+    <string name="about_bilingual_name">Whisper · زمزمه</string>
+    <string name="about_mission">نجوا برای تجربه‌ای آرام، ساده و بدون شلوغی در تایپ صوتی طراحی شده است تا بتوانید بی‌درنگ بین فارسی و انگلیسی جابه‌جا شوید.</string>
+    <string name="about_version_label">نسخه</string>
+    <string name="about_package_label">شناسه بسته</string>
+    <string name="about_licenses_label">مجوزهای متن‌باز</string>
+    <string name="about_preview_note_title">نسخه پیش‌نمایش رابط کاربری</string>
+    <string name="about_preview_note_desc">این نسخه تنها یک پیش‌نمایش محلی است؛ هیچ سرور، ضبط صدا یا دسترسی اینترنتی در آن استفاده نشده است.</string>
+
+    <!-- Open Source Licenses Screen -->
+    <string name="licenses_title">مجوزهای متن‌باز</string>
+    <string name="licenses_search_placeholder">جستجوی کتابخانه یا مجوز</string>
+    <string name="licenses_empty_title">کتابخانه‌ای یافت نشد</string>
+    <string name="licenses_empty_desc">نام کتابخانه، نویسنده یا مجوز دیگری را جستجو کنید.</string>
+    <string name="licenses_loading">در حال بارگذاری مجوزها…</string>
+    <string name="licenses_count_format">%1$d کتابخانه</string>
+    <string name="licenses_unknown_author">نویسنده نامشخص</string>
+    <string name="licenses_no_text">متن مجوز برای این کتابخانه ارائه نشده است.</string>
+    <string name="licenses_open_website">باز کردن وب‌سایت</string>
+    <string name="licenses_version_prefix">نسخه %1$s</string>
+    <string name="cd_clear_search">پاک کردن جستجو</string>
+    <string name="cd_search">جستجو</string>
+
+    <!-- IME Voice Tray (Mockup) -->
+    <string name="ime_idle_hint_en">Tap to whisper</string>
+    <string name="ime_listening_hint_en">Listening (preview)…</string>
+    <string name="ime_idle_hint_fa">برای نجوا ضربه بزنید</string>
+    <string name="ime_listening_hint_fa">در حال گوش دادن… (پیش‌نمایش)</string>
+    <string name="ime_toggle_to_persian">EN</string>
+    <string name="ime_toggle_to_english">فا</string>
+    <string name="ime_mockup_tag">پیش‌نمایش</string>
+
+    <!-- Accessibility Content Descriptions -->
+    <string name="cd_back">بازگشت</string>
+    <string name="cd_about_icon">درباره نجوا</string>
+    <string name="cd_najva_emblem">نشان موج صدای نجوا</string>
+    <string name="cd_switch_keyboard">تغییر صفحه‌کلید</string>
+    <string name="cd_toggle_language">تغییر زبان صدا</string>
+    <string name="cd_open_settings">باز کردن تنظیمات نجوا</string>
+    <string name="cd_microphone_start">شروع پیش‌نمایش شنیدن</string>
+    <string name="cd_microphone_stop">توقف پیش‌نمایش شنیدن</string>
+    <string name="cd_backspace">پاک کردن نویسه</string>
+    <string name="cd_done">تأیید یا سطر بعد</string>
+    <string name="cd_selected">انتخاب شده</string>
+    <string name="cd_open">باز کردن</string>
+    <string name="cd_keyboard_ready">صفحه‌کلید آماده است</string>
+    <string name="cd_keyboard_pending">نیاز به راه‌اندازی صفحه‌کلید</string>
+</resources>

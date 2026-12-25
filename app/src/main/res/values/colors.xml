@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="najva_primary">#FF305A84</color>
+    <color name="najva_surface_light">#FFF7F9FC</color>
+    <color name="najva_surface_dark">#FF111418</color>
+</resources>

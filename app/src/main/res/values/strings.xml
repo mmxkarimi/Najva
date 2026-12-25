@@ -1,0 +1,84 @@
+<resources>
+    <string name="app_name">Najva</string>
+    <string name="ime_label">Najva Voice</string>
+    <string name="subtype_international">International</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_subtitle">Quiet voice input for your keyboard</string>
+    <string name="section_keyboard_setup">Keyboard</string>
+    <string name="section_speech_input">Speech input</string>
+    <string name="section_feel">Feel</string>
+    <string name="section_more">More</string>
+
+    <!-- Keyboard Setup States -->
+    <string name="setup_status_active_title">Ready to use</string>
+    <string name="setup_status_active_desc">Najva Voice is enabled and selected as your active keyboard.</string>
+    <string name="setup_status_enabled_title">Enabled, not active</string>
+    <string name="setup_status_enabled_desc">Switch to Najva Voice from the keyboard picker to use it in any text field.</string>
+    <string name="setup_status_disabled_title">Enable Najva Voice</string>
+    <string name="setup_status_disabled_desc">Turn on Najva Voice in system keyboard settings to appear in your input menu.</string>
+    <string name="action_enable_keyboard">Open keyboard settings</string>
+    <string name="action_select_keyboard">Switch keyboard</string>
+
+    <!-- Language Setting -->
+    <string name="language_english_label">English</string>
+    <string name="language_english_desc">Voice input in English (US)</string>
+    <string name="language_persian_label">فارسی</string>
+    <string name="language_persian_desc">Persian voice input</string>
+    <string name="language_footer_note">You can also toggle between English and Persian directly from the keyboard bar.</string>
+
+    <!-- Haptics Setting -->
+    <string name="haptics_title">Subtle haptics</string>
+    <string name="haptics_desc">Gentle tactile click on mic and language switch</string>
+
+    <!-- About Navigation & Screen -->
+    <string name="about_row_title">About Najva</string>
+    <string name="about_row_desc">Meaning, version, and preview notes</string>
+    <string name="about_title">About</string>
+    <string name="about_bilingual_name">نجوا · Whisper</string>
+    <string name="about_mission">Najva means whisper in Persian. It is designed to bring calm, clutter-free voice typing right into your Android keyboard with effortless switching between Persian and English.</string>
+    <string name="about_version_label">Version</string>
+    <string name="about_package_label">Package</string>
+    <string name="about_licenses_label">Open source licenses</string>
+    <string name="about_preview_note_title">UI Preview Build</string>
+    <string name="about_preview_note_desc">This build is a local interface mockup with no backend, no audio recording, and no network permissions requested.</string>
+
+    <!-- Open Source Licenses Screen -->
+    <string name="licenses_title">Open source licenses</string>
+    <string name="licenses_search_placeholder">Search libraries or licenses</string>
+    <string name="licenses_empty_title">No matching libraries</string>
+    <string name="licenses_empty_desc">Try a different library name, author, or license keyword.</string>
+    <string name="licenses_loading">Loading licenses…</string>
+    <string name="licenses_count_format">%1$d libraries</string>
+    <string name="licenses_unknown_author">Unknown author</string>
+    <string name="licenses_no_text">License text is not provided for this library.</string>
+    <string name="licenses_open_website">Open website</string>
+    <string name="licenses_version_prefix">v%1$s</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_search">Search</string>
+
+    <!-- IME Voice Tray (Mockup) -->
+    <string name="ime_idle_hint_en">Tap to whisper</string>
+    <string name="ime_listening_hint_en">Listening (preview)…</string>
+    <string name="ime_idle_hint_fa">برای نجوا ضربه بزنید</string>
+    <string name="ime_listening_hint_fa">در حال گوش دادن… (پیش‌نمایش)</string>
+    <string name="ime_toggle_to_persian">EN</string>
+    <string name="ime_toggle_to_english">فا</string>
+    <string name="ime_mockup_tag">Preview UI</string>
+
+    <!-- Accessibility Content Descriptions -->
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_about_icon">About Najva</string>
+    <string name="cd_najva_emblem">Najva waveform emblem</string>
+    <string name="cd_switch_keyboard">Switch keyboard</string>
+    <string name="cd_toggle_language">Toggle voice language</string>
+    <string name="cd_open_settings">Open Najva settings</string>
+    <string name="cd_microphone_start">Start listening preview</string>
+    <string name="cd_microphone_stop">Stop listening preview</string>
+    <string name="cd_backspace">Delete character</string>
+    <string name="cd_done">Done or enter</string>
+    <string name="cd_selected">Selected</string>
+    <string name="cd_open">Open</string>
+    <string name="cd_keyboard_ready">Keyboard ready</string>
+    <string name="cd_keyboard_pending">Keyboard setup needed</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "Najva",
+  "description": "Minimal Material 3 Expressive speech-to-text settings and bilingual voice keyboard input method (English and Persian).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
