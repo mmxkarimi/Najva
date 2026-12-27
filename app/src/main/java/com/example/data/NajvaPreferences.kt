@@ -20,6 +20,11 @@ enum class SttLanguage(
     val displayName: String,
     val isRtl: Boolean,
 ) {
+    AUTO(
+        code = "auto",
+        displayName = "Auto",
+        isRtl = false,
+    ),
     ENGLISH(
         code = "en",
         displayName = "English",
@@ -32,17 +37,15 @@ enum class SttLanguage(
     );
 
     fun toggled(): SttLanguage = when (this) {
+        AUTO -> ENGLISH
         ENGLISH -> PERSIAN
-        PERSIAN -> ENGLISH
+        PERSIAN -> AUTO
     }
 
     companion object {
         fun fromCode(code: String?): SttLanguage? = entries.firstOrNull { it.code == code }
 
-        fun systemDefault(): SttLanguage {
-            val lang = Locale.getDefault().language
-            return if (lang == "fa") PERSIAN else ENGLISH
-        }
+        fun systemDefault(): SttLanguage = AUTO
     }
 }
 

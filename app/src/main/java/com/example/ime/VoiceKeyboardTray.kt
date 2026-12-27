@@ -8,6 +8,7 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
@@ -31,7 +32,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,6 +42,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardReturn
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -61,19 +63,30 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.SttLanguage
 import com.example.ui.components.WhisperBars
 
+sealed interface VoiceTrayState {
+    data object Idle : VoiceTrayState
+    data object Loading : VoiceTrayState
+    data object Listening : VoiceTrayState
+    data object PermissionRequired : VoiceTrayState
+    data class Error(val message: String) : VoiceTrayState
+}
+
 @Composable
 fun VoiceKeyboardTray(
     activeLanguage: SttLanguage,
-    isListening: Boolean,
+    detectedLanguage: SttLanguage?,
+    trayState: VoiceTrayState,
+    amplitude: Float,
     hapticsEnabled: Boolean,
     onToggleListening: () -> Unit,
-    onToggleLanguage: () -> Unit,
+    onSelectLanguage: (SttLanguage) -> Unit,
     onSwitchKeyboard: () -> Unit,
     onOpenSettings: () -> Unit,
     onBackspace: () -> Unit,
@@ -86,6 +99,13 @@ fun VoiceKeyboardTray(
         }
     }
 
+    val isListening = trayState is VoiceTrayState.Listening
+    val isLoading = trayState is VoiceTrayState.Loading
+    val effectiveLanguage = if (activeLanguage == SttLanguage.AUTO) {
+        detectedLanguage ?: SttLanguage.AUTO
+    } else {
+        activeLanguage
+    }
     val surfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
 
     Surface(
@@ -103,7 +123,7 @@ fun VoiceKeyboardTray(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // Top utility bar: switch keyboard (keyboard icon), quick EN/FA toggle pill, settings gear
+            // Top utility bar: switch keyboard (keyboard icon), Auto/EN/فا pill, settings gear
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -126,9 +146,9 @@ fun VoiceKeyboardTray(
 
                 QuickLanguageTogglePill(
                     activeLanguage = activeLanguage,
-                    onClick = {
+                    onSelectLanguage = { selected ->
                         performTick()
-                        onToggleLanguage()
+                        onSelectLanguage(selected)
                     },
                 )
 
@@ -152,35 +172,46 @@ fun VoiceKeyboardTray(
 
             // Prompt label synced to active dictation language directionality
             CompositionLocalProvider(
-                LocalLayoutDirection provides if (activeLanguage.isRtl) {
+                LocalLayoutDirection provides if (effectiveLanguage.isRtl) {
                     LayoutDirection.Rtl
                 } else {
                     LayoutDirection.Ltr
                 },
             ) {
                 AnimatedContent(
-                    targetState = Triple(activeLanguage, isListening, Unit),
+                    targetState = Triple(effectiveLanguage, trayState, Unit),
                     transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(140)) },
                     label = "ime_status_prompt",
-                ) { (lang, listening, _) ->
-                    val promptText = when {
-                        lang == SttLanguage.PERSIAN && listening ->
-                            stringResource(R.string.ime_listening_hint_fa)
-                        lang == SttLanguage.PERSIAN ->
-                            stringResource(R.string.ime_idle_hint_fa)
-                        listening ->
-                            stringResource(R.string.ime_listening_hint_en)
-                        else ->
-                            stringResource(R.string.ime_idle_hint_en)
+                ) { (lang, state, _) ->
+                    val promptText = when (state) {
+                        is VoiceTrayState.Loading -> stringResource(R.string.ime_loading_hint)
+                        is VoiceTrayState.PermissionRequired -> stringResource(R.string.ime_permission_hint)
+                        is VoiceTrayState.Error -> state.message
+                        is VoiceTrayState.Listening -> when (lang) {
+                            SttLanguage.PERSIAN -> stringResource(R.string.ime_listening_hint_fa)
+                            SttLanguage.ENGLISH -> stringResource(R.string.ime_listening_hint_en)
+                            SttLanguage.AUTO -> stringResource(R.string.ime_listening_hint_auto)
+                        }
+                        is VoiceTrayState.Idle -> when (lang) {
+                            SttLanguage.PERSIAN -> stringResource(R.string.ime_idle_hint_fa)
+                            SttLanguage.ENGLISH -> stringResource(R.string.ime_idle_hint_en)
+                            SttLanguage.AUTO -> stringResource(R.string.ime_idle_hint_auto)
+                        }
+                    }
+                    val promptColor = when (state) {
+                        is VoiceTrayState.Listening, is VoiceTrayState.Loading ->
+                            MaterialTheme.colorScheme.primary
+                        is VoiceTrayState.Error, is VoiceTrayState.PermissionRequired ->
+                            MaterialTheme.colorScheme.error
+                        is VoiceTrayState.Idle ->
+                            MaterialTheme.colorScheme.onSurfaceVariant
                     }
                     Text(
                         text = promptText,
                         style = MaterialTheme.typography.titleMedium,
-                        color = if (listening) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
+                        color = promptColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.testTag("ime_prompt_label"),
                     )
                 }
@@ -208,10 +239,12 @@ fun VoiceKeyboardTray(
 
                 ExpressiveMicButton(
                     isListening = isListening,
+                    isLoading = isLoading,
+                    amplitude = amplitude,
                     onClick = {
                         if (hapticsEnabled) {
                             view.performHapticFeedback(
-                                if (isListening) {
+                                if (isListening || isLoading) {
                                     HapticFeedbackConstants.CLOCK_TICK
                                 } else {
                                     HapticFeedbackConstants.VIRTUAL_KEY
@@ -243,15 +276,13 @@ fun VoiceKeyboardTray(
 @Composable
 private fun QuickLanguageTogglePill(
     activeLanguage: SttLanguage,
-    onClick: () -> Unit,
+    onSelectLanguage: (SttLanguage) -> Unit,
 ) {
-    // Keep pill visually deterministic (EN | فا) regardless of host app locale so muscle memory stays consistent.
+    // Keep pill visually deterministic (Auto | EN | فا) regardless of host app locale so muscle memory stays consistent.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Surface(
             modifier = Modifier
                 .height(48.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .clickable(role = Role.Switch, onClick = onClick)
                 .testTag("ime_language_toggle_pill"),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             shape = RoundedCornerShape(24.dp),
@@ -262,12 +293,22 @@ private fun QuickLanguageTogglePill(
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 LanguageSegmentChip(
+                    label = stringResource(R.string.ime_lang_auto),
+                    selected = activeLanguage == SttLanguage.AUTO,
+                    testTag = "ime_lang_auto_chip",
+                    onClick = { onSelectLanguage(SttLanguage.AUTO) },
+                )
+                LanguageSegmentChip(
                     label = stringResource(R.string.ime_toggle_to_persian),
                     selected = activeLanguage == SttLanguage.ENGLISH,
+                    testTag = "ime_lang_en_chip",
+                    onClick = { onSelectLanguage(SttLanguage.ENGLISH) },
                 )
                 LanguageSegmentChip(
                     label = stringResource(R.string.ime_toggle_to_english),
                     selected = activeLanguage == SttLanguage.PERSIAN,
+                    testTag = "ime_lang_fa_chip",
+                    onClick = { onSelectLanguage(SttLanguage.PERSIAN) },
                 )
             }
         }
@@ -278,6 +319,8 @@ private fun QuickLanguageTogglePill(
 private fun LanguageSegmentChip(
     label: String,
     selected: Boolean,
+    testTag: String,
+    onClick: () -> Unit,
 ) {
     val bgColor by animateColorAsState(
         targetValue = if (selected) {
@@ -301,8 +344,12 @@ private fun LanguageSegmentChip(
     Box(
         modifier = Modifier
             .height(40.dp)
-            .width(56.dp)
-            .background(color = bgColor, shape = RoundedCornerShape(20.dp)),
+            .widthIn(min = 50.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .background(color = bgColor, shape = RoundedCornerShape(20.dp))
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 12.dp)
+            .testTag(testTag),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -311,6 +358,7 @@ private fun LanguageSegmentChip(
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
             ),
             color = textColor,
+            maxLines = 1,
         )
     }
 }
@@ -318,10 +366,13 @@ private fun LanguageSegmentChip(
 @Composable
 private fun ExpressiveMicButton(
     isListening: Boolean,
+    isLoading: Boolean,
+    amplitude: Float,
     onClick: () -> Unit,
 ) {
+    val isActive = isListening || isLoading
     val buttonWidth by animateDpAsState(
-        targetValue = if (isListening) 112.dp else 80.dp,
+        targetValue = if (isActive) 112.dp else 80.dp,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMediumLow,
@@ -329,7 +380,7 @@ private fun ExpressiveMicButton(
         label = "mic_width",
     )
     val cornerRadius by animateDpAsState(
-        targetValue = if (isListening) 28.dp else 40.dp,
+        targetValue = if (isActive) 28.dp else 40.dp,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioNoBouncy,
             stiffness = Spring.StiffnessMedium,
@@ -337,7 +388,7 @@ private fun ExpressiveMicButton(
         label = "mic_corner",
     )
     val containerColor by animateColorAsState(
-        targetValue = if (isListening) {
+        targetValue = if (isActive) {
             MaterialTheme.colorScheme.primary
         } else {
             MaterialTheme.colorScheme.primaryContainer
@@ -346,7 +397,7 @@ private fun ExpressiveMicButton(
         label = "mic_bg",
     )
     val contentColor by animateColorAsState(
-        targetValue = if (isListening) {
+        targetValue = if (isActive) {
             MaterialTheme.colorScheme.onPrimary
         } else {
             MaterialTheme.colorScheme.onPrimaryContainer
@@ -355,7 +406,7 @@ private fun ExpressiveMicButton(
         label = "mic_fg",
     )
     val cdText = stringResource(
-        if (isListening) R.string.cd_microphone_stop else R.string.cd_microphone_start
+        if (isActive) R.string.cd_microphone_stop else R.string.cd_microphone_start
     )
 
     val shape = RoundedCornerShape(cornerRadius)
@@ -375,18 +426,27 @@ private fun ExpressiveMicButton(
             .testTag("ime_mic_button"),
         contentAlignment = Alignment.Center,
     ) {
+        val visualMode = when {
+            isLoading -> 2
+            isListening -> 1
+            else -> 0
+        }
         AnimatedContent(
-            targetState = isListening,
+            targetState = visualMode,
             transitionSpec = {
                 (fadeIn(tween(150)) + scaleIn(initialScale = 0.85f)) togetherWith
                     (fadeOut(tween(120)) + scaleOut(targetScale = 0.85f))
             },
             label = "mic_inner_content",
-        ) { listening ->
-            if (listening) {
-                ListeningWaveform(color = contentColor)
-            } else {
-                Icon(
+        ) { mode ->
+            when (mode) {
+                2 -> CircularProgressIndicator(
+                    color = contentColor,
+                    strokeWidth = 3.dp,
+                    modifier = Modifier.size(28.dp),
+                )
+                1 -> ListeningWaveform(color = contentColor, amplitude = amplitude)
+                else -> Icon(
                     imageVector = Icons.Rounded.Mic,
                     contentDescription = cdText,
                     tint = contentColor,
@@ -398,41 +458,57 @@ private fun ExpressiveMicButton(
 }
 
 @Composable
-private fun ListeningWaveform(color: androidx.compose.ui.graphics.Color) {
+private fun ListeningWaveform(
+    color: androidx.compose.ui.graphics.Color,
+    amplitude: Float,
+) {
+    val smoothAmp by animateFloatAsState(
+        targetValue = amplitude.coerceIn(0f, 1f),
+        animationSpec = tween(durationMillis = 90),
+        label = "mic_amp",
+    )
     val transition = rememberInfiniteTransition(label = "whisper_waveform")
-    val bar0 by transition.animateFloat(
-        initialValue = 0.25f,
-        targetValue = 0.65f,
+    val p0 by transition.animateFloat(
+        initialValue = 0.20f,
+        targetValue = 0.42f,
         animationSpec = infiniteRepeatable(tween(520, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "bar0",
     )
-    val bar1 by transition.animateFloat(
-        initialValue = 0.48f,
-        targetValue = 0.92f,
+    val p1 by transition.animateFloat(
+        initialValue = 0.28f,
+        targetValue = 0.56f,
         animationSpec = infiniteRepeatable(tween(430, delayMillis = 90, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "bar1",
     )
-    val bar2 by transition.animateFloat(
-        initialValue = 0.96f,
-        targetValue = 0.44f,
+    val p2 by transition.animateFloat(
+        initialValue = 0.36f,
+        targetValue = 0.64f,
         animationSpec = infiniteRepeatable(tween(480, delayMillis = 40, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "bar2",
     )
-    val bar3 by transition.animateFloat(
-        initialValue = 0.36f,
-        targetValue = 0.86f,
+    val p3 by transition.animateFloat(
+        initialValue = 0.26f,
+        targetValue = 0.52f,
         animationSpec = infiniteRepeatable(tween(410, delayMillis = 150, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "bar3",
     )
-    val bar4 by transition.animateFloat(
-        initialValue = 0.6f,
-        targetValue = 0.24f,
+    val p4 by transition.animateFloat(
+        initialValue = 0.22f,
+        targetValue = 0.40f,
         animationSpec = infiniteRepeatable(tween(540, delayMillis = 120, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "bar4",
     )
 
+    val bars = listOf(
+        (p0 + smoothAmp * 0.55f).coerceIn(0.18f, 1f),
+        (p1 + smoothAmp * 0.72f).coerceIn(0.22f, 1f),
+        (p2 + smoothAmp * 0.85f).coerceIn(0.26f, 1f),
+        (p3 + smoothAmp * 0.70f).coerceIn(0.22f, 1f),
+        (p4 + smoothAmp * 0.52f).coerceIn(0.18f, 1f),
+    )
+
     WhisperBars(
-        barHeightFractions = listOf(bar0, bar1, bar2, bar3, bar4),
+        barHeightFractions = bars,
         color = color,
         modifier = Modifier.size(width = 48.dp, height = 30.dp),
     )

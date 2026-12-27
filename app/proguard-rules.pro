@@ -13,3 +13,8 @@
 -keep class com.example.ui.NajvaViewModel {
     public <init>(android.app.Application);
 }
+
+# Keep JNI native methods in TinyAsrNative (loaded from libtinyasr.so).
+-keep class com.example.asr.TinyAsrNative {
+    native <methods>;
+}

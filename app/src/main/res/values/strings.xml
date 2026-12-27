@@ -14,6 +14,12 @@
     <string name="setup_status_disabled_desc">Turn on Najva Voice in system keyboard settings to appear in your input menu.</string>
     <string name="action_enable_keyboard">Open keyboard settings</string>
 
+    <!-- Microphone Permission -->
+    <string name="section_microphone">Microphone</string>
+    <string name="mic_permission_title">Allow microphone access</string>
+    <string name="mic_permission_desc">Najva needs microphone permission to transcribe your voice offline on-device.</string>
+    <string name="action_allow_microphone">Allow microphone</string>
+
     <!-- Haptics Setting -->
     <string name="haptics_title">Subtle haptics</string>
     <string name="haptics_desc">Gentle tactile click on mic and language switch</string>
@@ -42,10 +48,15 @@
     <string name="cd_search">Search</string>
 
     <!-- IME Voice Tray -->
+    <string name="ime_idle_hint_auto">Tap to whisper</string>
+    <string name="ime_listening_hint_auto">Listening…</string>
     <string name="ime_idle_hint_en">Tap to whisper</string>
     <string name="ime_listening_hint_en">Listening…</string>
     <string name="ime_idle_hint_fa">برای نجوا ضربه بزنید</string>
     <string name="ime_listening_hint_fa">در حال گوش دادن…</string>
+    <string name="ime_loading_hint">Preparing voice…</string>
+    <string name="ime_permission_hint">Tap mic to grant microphone access</string>
+    <string name="ime_lang_auto">Auto</string>
     <string name="ime_toggle_to_persian">EN</string>
     <string name="ime_toggle_to_english">فا</string>
 
@@ -56,6 +67,7 @@
     <string name="cd_open_settings">Open Najva settings</string>
     <string name="cd_microphone_start">Start listening</string>
     <string name="cd_microphone_stop">Stop listening</string>
+    <string name="cd_mic_permission">Microphone permission required</string>
     <string name="cd_backspace">Delete character</string>
     <string name="cd_done">Done or enter</string>
     <string name="cd_open">Open</string>

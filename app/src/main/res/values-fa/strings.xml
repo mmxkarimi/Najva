@@ -14,6 +14,12 @@
     <string name="setup_status_disabled_desc">صدای نجوا را در تنظیمات صفحه‌کلید سیستم روشن کنید تا در منوی ورودی نمایش داده شود.</string>
     <string name="action_enable_keyboard">تنظیمات صفحه‌کلید</string>
 
+    <!-- Microphone Permission -->
+    <string name="section_microphone">میکروفون</string>
+    <string name="mic_permission_title">اجازه دسترسی به میکروفون</string>
+    <string name="mic_permission_desc">نجوا برای تبدیل آفلاین صدای شما به متن روی دستگاه به دسترسی میکروفون نیاز دارد.</string>
+    <string name="action_allow_microphone">اجازه میکروفون</string>
+
     <!-- Haptics Setting -->
     <string name="haptics_title">لرزش ملایم</string>
     <string name="haptics_desc">بازخورد لمسی ظریف هنگام لمس میکروفون و تغییر زبان</string>
@@ -42,10 +48,15 @@
     <string name="cd_search">جستجو</string>
 
     <!-- IME Voice Tray -->
+    <string name="ime_idle_hint_auto">برای نجوا ضربه بزنید</string>
+    <string name="ime_listening_hint_auto">در حال گوش دادن…</string>
     <string name="ime_idle_hint_en">Tap to whisper</string>
     <string name="ime_listening_hint_en">Listening…</string>
     <string name="ime_idle_hint_fa">برای نجوا ضربه بزنید</string>
     <string name="ime_listening_hint_fa">در حال گوش دادن…</string>
+    <string name="ime_loading_hint">در حال آماده‌سازی صدا…</string>
+    <string name="ime_permission_hint">برای دسترسی میکروفون ضربه بزنید</string>
+    <string name="ime_lang_auto">خودکار</string>
     <string name="ime_toggle_to_persian">EN</string>
     <string name="ime_toggle_to_english">فا</string>
 
@@ -56,6 +67,7 @@
     <string name="cd_open_settings">باز کردن تنظیمات نجوا</string>
     <string name="cd_microphone_start">شروع شنیدن</string>
     <string name="cd_microphone_stop">توقف شنیدن</string>
+    <string name="cd_mic_permission">نیاز به دسترسی میکروفون</string>
     <string name="cd_backspace">پاک کردن نویسه</string>
     <string name="cd_done">تأیید یا سطر بعد</string>
     <string name="cd_open">باز کردن</string>

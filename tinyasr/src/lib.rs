@@ -50,6 +50,8 @@ pub mod lid;
 mod model;
 #[cfg(feature = "c-api")]
 mod ffi;
+#[cfg(all(target_os = "android", feature = "std", feature = "c-api"))]
+mod jni;
 mod file;
 // a static/shared library without std carries its allocator (the host's malloc) and panic handler
 #[cfg(all(not(feature = "std"), not(target_arch = "wasm32"), not(test)))]

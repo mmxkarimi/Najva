@@ -1,9 +1,13 @@
 package com.example
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -12,6 +16,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -33,24 +38,82 @@ object NajvaRoutes {
 }
 
 class MainActivity : ComponentActivity() {
+
+    private var closeAfterMicGrant = false
+    private var onPermissionUpdated: (() -> Unit)? = null
+
+    private val requestMicPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        onPermissionUpdated?.invoke()
+        if (granted && closeAfterMicGrant) {
+            closeAfterMicGrant = false
+            finish()
+        } else {
+            closeAfterMicGrant = false
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             NajvaTheme {
-                NajvaApp()
+                NajvaApp(
+                    onBindPermissionRefresh = { callback -> onPermissionUpdated = callback },
+                    onRequestMicPermission = {
+                        closeAfterMicGrant = false
+                        requestMicPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    },
+                )
             }
         }
+        handleMicPermissionIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleMicPermissionIntent(intent)
+    }
+
+    private fun handleMicPermissionIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra(EXTRA_REQUEST_MIC_PERMISSION, false) == true) {
+            intent.removeExtra(EXTRA_REQUEST_MIC_PERMISSION)
+            val alreadyGranted = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.RECORD_AUDIO,
+            ) == PackageManager.PERMISSION_GRANTED
+            if (alreadyGranted) {
+                finish()
+            } else {
+                closeAfterMicGrant = true
+                requestMicPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            }
+        }
+    }
+
+    companion object {
+        const val EXTRA_REQUEST_MIC_PERMISSION = "request_mic_permission"
     }
 }
 
 @Composable
-fun NajvaApp(viewModel: NajvaViewModel = viewModel()) {
+fun NajvaApp(
+    viewModel: NajvaViewModel = viewModel(),
+    onBindPermissionRefresh: ((() -> Unit)?) -> Unit = {},
+    onRequestMicPermission: () -> Unit = {},
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    // Refresh real Android IME enabled/active status every time the user returns from system settings.
+    DisposableEffect(viewModel) {
+        onBindPermissionRefresh { viewModel.refreshKeyboardStatus() }
+        onDispose { onBindPermissionRefresh(null) }
+    }
+
+    // Refresh real Android IME enabled/active & mic permission status on resume.
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
@@ -92,6 +155,7 @@ fun NajvaApp(viewModel: NajvaViewModel = viewModel()) {
         composable(NajvaRoutes.ROUTE_SETTINGS) {
             SettingsScreen(
                 uiState = uiState,
+                onRequestMicPermission = onRequestMicPermission,
                 onToggleHaptics = viewModel::setHapticsEnabled,
                 onOpenAbout = {
                     navController.navigate(NajvaRoutes.ROUTE_ABOUT) {

@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Keyboard
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -59,6 +60,7 @@ import com.example.ui.components.ExpressiveGroupShapes
 @Composable
 fun SettingsScreen(
     uiState: NajvaSettingsUiState,
+    onRequestMicPermission: () -> Unit,
     onToggleHaptics: (Boolean) -> Unit,
     onOpenAbout: () -> Unit,
 ) {
@@ -153,6 +155,25 @@ fun SettingsScreen(
                         )
                     }
                     item(key = "spacer_keyboard") {
+                        Spacer(modifier = Modifier.height(22.dp))
+                    }
+                }
+
+                // Microphone permission prompt (shown until granted)
+                if (!uiState.hasMicPermission) {
+                    item(key = "section_mic") {
+                        SectionLabel(text = stringResource(R.string.section_microphone))
+                    }
+                    item(key = "mic_permission") {
+                        MicPermissionCard(
+                            containerColor = itemContainerColor,
+                            onAllowMic = {
+                                performSubtleTick()
+                                onRequestMicPermission()
+                            },
+                        )
+                    }
+                    item(key = "spacer_mic") {
                         Spacer(modifier = Modifier.height(22.dp))
                     }
                 }
@@ -280,6 +301,80 @@ private fun KeyboardSetupCard(
                         style = MaterialTheme.typography.labelLarge,
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MicPermissionCard(
+    containerColor: Color,
+    onAllowMic: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("mic_permission_card"),
+        shape = ExpressiveGroupShapes.Single,
+        color = containerColor,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .background(
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            shape = RoundedCornerShape(14.dp),
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Mic,
+                        contentDescription = stringResource(R.string.cd_mic_permission),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.mic_permission_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = stringResource(R.string.mic_permission_desc),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                    )
+                }
+            }
+
+            Button(
+                onClick = onAllowMic,
+                modifier = Modifier
+                    .height(48.dp)
+                    .testTag("allow_microphone_button"),
+                shape = RoundedCornerShape(24.dp),
+                contentPadding = PaddingValues(horizontal = 20.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Mic,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.action_allow_microphone),
+                    style = MaterialTheme.typography.labelLarge,
+                )
             }
         }
     }
