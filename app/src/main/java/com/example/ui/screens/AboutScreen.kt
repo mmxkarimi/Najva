@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -30,21 +32,24 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
 import com.example.BuildConfig
 import com.example.R
 import com.example.ui.components.ExpressiveGroupShapes
-import com.example.ui.components.WhisperEmblem
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -112,9 +117,20 @@ fun AboutScreen(
             ) {
                 Spacer(modifier = Modifier.height(16.dp))
 
-                WhisperEmblem(
-                    contentDescription = stringResource(R.string.cd_najva_emblem),
-                    containerSize = 84.dp,
+                val iconSize = 84.dp
+                val iconSizePx = with(LocalDensity.current) { iconSize.roundToPx() }
+                val appIconBitmap = remember(context, iconSizePx) {
+                    context.packageManager
+                        .getApplicationIcon(context.applicationInfo)
+                        .toBitmap(width = iconSizePx, height = iconSizePx)
+                        .asImageBitmap()
+                }
+                Image(
+                    bitmap = appIconBitmap,
+                    contentDescription = stringResource(R.string.app_name),
+                    modifier = Modifier
+                        .size(iconSize)
+                        .clip(RoundedCornerShape(22.dp)),
                 )
 
                 Spacer(modifier = Modifier.height(20.dp))
@@ -155,12 +171,6 @@ fun AboutScreen(
                         shape = ExpressiveGroupShapes.First,
                         containerColor = itemContainerColor,
                     )
-                    MetadataRow(
-                        label = stringResource(R.string.about_package_label),
-                        value = context.packageName,
-                        shape = ExpressiveGroupShapes.Middle,
-                        containerColor = itemContainerColor,
-                    )
                     NavigationMetadataRow(
                         label = stringResource(R.string.about_licenses_label),
                         shape = ExpressiveGroupShapes.Last,
@@ -168,30 +178,6 @@ fun AboutScreen(
                         testTag = "about_licenses_row",
                         onClick = onOpenLicenses,
                     )
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = ExpressiveGroupShapes.Single,
-                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.about_preview_note_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        )
-                        Text(
-                            text = stringResource(R.string.about_preview_note_desc),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f),
-                        )
-                    }
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))

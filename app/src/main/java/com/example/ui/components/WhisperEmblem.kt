@@ -1,66 +1,15 @@
 package com.example.ui.components
 
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-
-/**
- * Clean 5-bar symmetric acoustic whisper emblem that adapts automatically to Dynamic Color.
- */
-@Composable
-fun WhisperEmblem(
-    contentDescription: String,
-    modifier: Modifier = Modifier,
-    containerSize: Dp = 80.dp,
-    containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
-    barColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
-    isActive: Boolean = false,
-) {
-    val scale by animateFloatAsState(
-        targetValue = if (isActive) 1.06f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMediumLow,
-        ),
-        label = "emblem_scale",
-    )
-
-    Box(
-        modifier = modifier
-            .size(containerSize * scale)
-            .background(
-                color = containerColor,
-                shape = RoundedCornerShape(containerSize * 0.32f),
-            )
-            .semantics { this.contentDescription = contentDescription },
-        contentAlignment = Alignment.Center,
-    ) {
-        WhisperBars(
-            modifier = Modifier.size(containerSize * 0.56f),
-            color = barColor,
-            barHeightFractions = listOf(0.32f, 0.62f, 0.96f, 0.62f, 0.32f),
-        )
-    }
-}
 
 @Composable
 fun WhisperBars(

@@ -54,6 +54,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -92,7 +93,7 @@ fun VoiceKeyboardTray(
             .fillMaxWidth()
             .testTag("najva_ime_tray"),
         color = surfaceColor,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = RectangleShape,
         tonalElevation = 1.dp,
     ) {
         Column(
@@ -187,7 +188,7 @@ fun VoiceKeyboardTray(
 
             Spacer(modifier = Modifier.height(18.dp))
 
-            // Focal row: Backspace — Expressive Mic Mockup Button — Done/Enter
+            // Focal row: Backspace — Expressive Mic Button — Done/Enter
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

@@ -1,9 +1,6 @@
 package com.example.ui.screens
 
 import android.view.HapticFeedbackConstants
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -23,20 +20,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
@@ -47,12 +38,10 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -63,8 +52,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.KeyboardSetupHelper
-import com.example.data.KeyboardSetupState
-import com.example.data.SttLanguage
 import com.example.ui.NajvaSettingsUiState
 import com.example.ui.components.ExpressiveGroupShapes
 
@@ -72,7 +59,6 @@ import com.example.ui.components.ExpressiveGroupShapes
 @Composable
 fun SettingsScreen(
     uiState: NajvaSettingsUiState,
-    onSelectLanguage: (SttLanguage) -> Unit,
     onToggleHaptics: (Boolean) -> Unit,
     onOpenAbout: () -> Unit,
 ) {
@@ -152,76 +138,23 @@ fun SettingsScreen(
                     )
                 }
 
-                // Keyboard setup status
-                item(key = "section_keyboard") {
-                    SectionLabel(text = stringResource(R.string.section_keyboard_setup))
-                }
-                item(key = "keyboard_status") {
-                    KeyboardSetupCard(
-                        state = uiState.keyboardSetup,
-                        containerColor = itemContainerColor,
-                        onOpenSettings = {
-                            performSubtleTick()
-                            KeyboardSetupHelper.openInputMethodSettings(context)
-                        },
-                        onSelectKeyboard = {
-                            performSubtleTick()
-                            KeyboardSetupHelper.showInputMethodPicker(context)
-                        },
-                    )
-                }
-
-                item(key = "spacer_speech") {
-                    Spacer(modifier = Modifier.height(22.dp))
-                }
-
-                // Speech input language choice
-                item(key = "section_speech") {
-                    SectionLabel(text = stringResource(R.string.section_speech_input))
-                }
-                item(key = "lang_en") {
-                    LanguageOptionRow(
-                        label = stringResource(R.string.language_english_label),
-                        description = stringResource(R.string.language_english_desc),
-                        selected = uiState.preferences.sttLanguage == SttLanguage.ENGLISH,
-                        shape = ExpressiveGroupShapes.First,
-                        containerColor = itemContainerColor,
-                        testTag = "language_english_row",
-                        onClick = {
-                            if (uiState.preferences.sttLanguage != SttLanguage.ENGLISH) {
+                // Keyboard setup status (Step I only: shown until Najva is enabled)
+                if (!uiState.keyboardSetup.isEnabled) {
+                    item(key = "section_keyboard") {
+                        SectionLabel(text = stringResource(R.string.section_keyboard_setup))
+                    }
+                    item(key = "keyboard_status") {
+                        KeyboardSetupCard(
+                            containerColor = itemContainerColor,
+                            onOpenSettings = {
                                 performSubtleTick()
-                                onSelectLanguage(SttLanguage.ENGLISH)
-                            }
-                        },
-                    )
-                }
-                item(key = "lang_fa") {
-                    LanguageOptionRow(
-                        label = stringResource(R.string.language_persian_label),
-                        description = stringResource(R.string.language_persian_desc),
-                        selected = uiState.preferences.sttLanguage == SttLanguage.PERSIAN,
-                        shape = ExpressiveGroupShapes.Last,
-                        containerColor = itemContainerColor,
-                        testTag = "language_persian_row",
-                        onClick = {
-                            if (uiState.preferences.sttLanguage != SttLanguage.PERSIAN) {
-                                performSubtleTick()
-                                onSelectLanguage(SttLanguage.PERSIAN)
-                            }
-                        },
-                    )
-                }
-                item(key = "language_note") {
-                    Text(
-                        text = stringResource(R.string.language_footer_note),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
-                    )
-                }
-
-                item(key = "spacer_feel") {
-                    Spacer(modifier = Modifier.height(22.dp))
+                                KeyboardSetupHelper.openInputMethodSettings(context)
+                            },
+                        )
+                    }
+                    item(key = "spacer_keyboard") {
+                        Spacer(modifier = Modifier.height(22.dp))
+                    }
                 }
 
                 // Subtle haptics toggle
@@ -275,48 +208,15 @@ private fun SectionLabel(text: String) {
 
 @Composable
 private fun KeyboardSetupCard(
-    state: KeyboardSetupState,
     containerColor: Color,
     onOpenSettings: () -> Unit,
-    onSelectKeyboard: () -> Unit,
 ) {
-    val isReady = state.isEnabled && state.isSelected
-    val highlightColor = when {
-        isReady -> MaterialTheme.colorScheme.primaryContainer
-        state.isEnabled -> MaterialTheme.colorScheme.secondaryContainer
-        else -> containerColor
-    }
-    val onHighlightColor = when {
-        isReady -> MaterialTheme.colorScheme.onPrimaryContainer
-        state.isEnabled -> MaterialTheme.colorScheme.onSecondaryContainer
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-    val iconTint = when {
-        isReady -> MaterialTheme.colorScheme.primary
-        state.isEnabled -> MaterialTheme.colorScheme.secondary
-        else -> MaterialTheme.colorScheme.primary
-    }
-    val titleRes = when {
-        isReady -> R.string.setup_status_active_title
-        state.isEnabled -> R.string.setup_status_enabled_title
-        else -> R.string.setup_status_disabled_title
-    }
-    val descRes = when {
-        isReady -> R.string.setup_status_active_desc
-        state.isEnabled -> R.string.setup_status_enabled_desc
-        else -> R.string.setup_status_disabled_desc
-    }
-    val statusIcon = if (isReady) Icons.Rounded.CheckCircle else Icons.Rounded.Keyboard
-    val statusCd = stringResource(
-        if (isReady) R.string.cd_keyboard_ready else R.string.cd_keyboard_pending
-    )
-
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("keyboard_setup_card"),
         shape = ExpressiveGroupShapes.Single,
-        color = highlightColor,
+        color = containerColor,
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp),
@@ -330,33 +230,29 @@ private fun KeyboardSetupCard(
                     modifier = Modifier
                         .size(44.dp)
                         .background(
-                            color = if (isReady || state.isEnabled) {
-                                MaterialTheme.colorScheme.surface.copy(alpha = 0.65f)
-                            } else {
-                                MaterialTheme.colorScheme.primaryContainer
-                            },
+                            color = MaterialTheme.colorScheme.primaryContainer,
                             shape = RoundedCornerShape(14.dp),
                         ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = statusIcon,
-                        contentDescription = statusCd,
-                        tint = iconTint,
+                        imageVector = Icons.Rounded.Keyboard,
+                        contentDescription = stringResource(R.string.cd_keyboard_pending),
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(22.dp),
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(titleRes),
+                        text = stringResource(R.string.setup_status_disabled_title),
                         style = MaterialTheme.typography.titleMedium,
-                        color = onHighlightColor,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = stringResource(descRes),
+                        text = stringResource(R.string.setup_status_disabled_desc),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = onHighlightColor.copy(alpha = 0.8f),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
                     )
                 }
             }
@@ -365,129 +261,23 @@ private fun KeyboardSetupCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (!state.isEnabled) {
-                    Button(
-                        onClick = onOpenSettings,
-                        modifier = Modifier
-                            .height(48.dp)
-                            .testTag("open_keyboard_settings_button"),
-                        shape = RoundedCornerShape(24.dp),
-                        contentPadding = PaddingValues(horizontal = 20.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Tune,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.action_enable_keyboard),
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    }
-                } else {
-                    Button(
-                        onClick = onSelectKeyboard,
-                        modifier = Modifier
-                            .height(48.dp)
-                            .testTag("switch_keyboard_button"),
-                        shape = RoundedCornerShape(24.dp),
-                        contentPadding = PaddingValues(horizontal = 20.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isReady) {
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.9f)
-                            } else {
-                                MaterialTheme.colorScheme.primary
-                            },
-                        ),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.action_select_keyboard),
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    }
-                    FilledTonalButton(
-                        onClick = onOpenSettings,
-                        modifier = Modifier
-                            .height(48.dp)
-                            .testTag("open_keyboard_settings_secondary_button"),
-                        shape = RoundedCornerShape(24.dp),
-                        contentPadding = PaddingValues(horizontal = 18.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.action_enable_keyboard),
-                            style = MaterialTheme.typography.labelLarge,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun LanguageOptionRow(
-    label: String,
-    description: String,
-    selected: Boolean,
-    shape: Shape,
-    containerColor: Color,
-    testTag: String,
-    onClick: () -> Unit,
-) {
-    val indicatorContainer by animateColorAsState(
-        targetValue = if (selected) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerHighest
-        },
-        animationSpec = spring(stiffness = Spring.StiffnessMedium),
-        label = "lang_indicator_bg",
-    )
-
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .clickable(role = Role.RadioButton, onClick = onClick)
-            .testTag(testTag),
-        shape = shape,
-        color = containerColor,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            Box(
-                modifier = Modifier
-                    .size(28.dp)
-                    .background(indicatorContainer, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (selected) {
+                Button(
+                    onClick = onOpenSettings,
+                    modifier = Modifier
+                        .height(48.dp)
+                        .testTag("open_keyboard_settings_button"),
+                    shape = RoundedCornerShape(24.dp),
+                    contentPadding = PaddingValues(horizontal = 20.dp),
+                ) {
                     Icon(
-                        imageVector = Icons.Rounded.Check,
-                        contentDescription = stringResource(R.string.cd_selected),
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(16.dp),
+                        imageVector = Icons.Rounded.Tune,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.action_enable_keyboard),
+                        style = MaterialTheme.typography.labelLarge,
                     )
                 }
             }
@@ -517,20 +307,6 @@ private fun HapticsSettingRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Vibration,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.haptics_title),
@@ -585,20 +361,6 @@ private fun AboutNavigationRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Info,
-                    contentDescription = stringResource(R.string.cd_about_icon),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.about_row_title),

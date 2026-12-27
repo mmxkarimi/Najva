@@ -47,9 +47,4 @@ object KeyboardSetupHelper {
         }
         runCatching { context.startActivity(intent) }
     }
-
-    fun showInputMethodPicker(context: Context) {
-        val imm = context.getSystemService(InputMethodManager::class.java)
-        imm?.showInputMethodPicker()
-    }
 }

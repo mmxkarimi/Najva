@@ -7,7 +7,6 @@ import com.example.data.KeyboardSetupHelper
 import com.example.data.KeyboardSetupState
 import com.example.data.NajvaPreferences
 import com.example.data.NajvaPreferencesRepository
-import com.example.data.SttLanguage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -43,12 +42,6 @@ class NajvaViewModel(application: Application) : AndroidViewModel(application) {
 
     fun refreshKeyboardStatus() {
         keyboardSetupState.value = KeyboardSetupHelper.readState(getApplication())
-    }
-
-    fun selectLanguage(language: SttLanguage) {
-        viewModelScope.launch {
-            repository.setLanguage(language)
-        }
     }
 
     fun setHapticsEnabled(enabled: Boolean) {

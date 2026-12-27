@@ -36,7 +36,6 @@ import kotlinx.coroutines.launch
 
 /**
  * Real Android InputMethodService presenting Najva's Material 3 Expressive voice input bar.
- * This preview build hosts the interactive UI mockup (no microphone capture or STT backend).
  */
 class NajvaInputMethodService :
     InputMethodService(),
@@ -52,7 +51,7 @@ class NajvaInputMethodService :
     private lateinit var preferencesRepository: NajvaPreferencesRepository
 
     private var currentPrefs by mutableStateOf(NajvaPreferences())
-    private var isListeningMockup by mutableStateOf(false)
+    private var isListening by mutableStateOf(false)
     private var isSwitchingInputMethod = false
 
     override val lifecycle: Lifecycle
@@ -96,10 +95,10 @@ class NajvaInputMethodService :
                 NajvaTheme {
                     VoiceKeyboardTray(
                         activeLanguage = currentPrefs.sttLanguage,
-                        isListening = isListeningMockup,
+                        isListening = isListening,
                         hapticsEnabled = currentPrefs.hapticsEnabled,
                         onToggleListening = {
-                            isListeningMockup = !isListeningMockup
+                            isListening = !isListening
                         },
                         onToggleLanguage = {
                             serviceScope.launch {
@@ -131,7 +130,7 @@ class NajvaInputMethodService :
     }
 
     override fun onWindowHidden() {
-        isListeningMockup = false
+        isListening = false
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
         super.onWindowHidden()
@@ -144,7 +143,7 @@ class NajvaInputMethodService :
     }
 
     override fun onFinishInput() {
-        isListeningMockup = false
+        isListening = false
         super.onFinishInput()
     }
 

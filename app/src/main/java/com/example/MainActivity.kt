@@ -92,7 +92,6 @@ fun NajvaApp(viewModel: NajvaViewModel = viewModel()) {
         composable(NajvaRoutes.ROUTE_SETTINGS) {
             SettingsScreen(
                 uiState = uiState,
-                onSelectLanguage = viewModel::selectLanguage,
                 onToggleHaptics = viewModel::setHapticsEnabled,
                 onOpenAbout = {
                     navController.navigate(NajvaRoutes.ROUTE_ABOUT) {
