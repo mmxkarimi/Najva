@@ -40,9 +40,9 @@ class ModelStorage(private val context: Context) {
 
         if (!allPresent) {
             extractRawAsset("models/silero_vad.onnx", vadFile)
-            extractGzipAsset("models/tinylid.bin.gz", lidFile)
-            extractGzipAsset("models/en-fa.tzf.gz", enFaFile)
-            extractGzipAsset("models/fa.tzf.gz", faFile)
+            extractMaybeGzipAsset("models/tinylid.bin.gzip", lidFile)
+            extractMaybeGzipAsset("models/en-fa.tzf.gzip", enFaFile)
+            extractMaybeGzipAsset("models/fa.tzf.gzip", faFile)
             stamp.writeText(MODEL_VERSION)
         }
 
@@ -56,33 +56,56 @@ class ModelStorage(private val context: Context) {
 
     private fun extractRawAsset(assetPath: String, target: File) {
         val tmp = File(target.parentFile, "${target.name}.tmp")
-        context.assets.open(assetPath).use { input ->
-            BufferedOutputStream(FileOutputStream(tmp), IO_BUFFER_BYTES).use { output ->
-                input.copyTo(output, IO_BUFFER_BYTES)
-            }
-        }
-        replaceAtomically(tmp, target)
-    }
-
-    private fun extractGzipAsset(assetPath: String, target: File) {
-        val tmp = File(target.parentFile, "${target.name}.tmp")
-        context.assets.open(assetPath).use { raw ->
-            GZIPInputStream(BufferedInputStream(raw, IO_BUFFER_BYTES), IO_BUFFER_BYTES).use { gzip ->
+        try {
+            context.assets.open(assetPath).use { input ->
                 BufferedOutputStream(FileOutputStream(tmp), IO_BUFFER_BYTES).use { output ->
-                    gzip.copyTo(output, IO_BUFFER_BYTES)
+                    input.copyTo(output, IO_BUFFER_BYTES)
                 }
             }
+            replaceAtomically(tmp, target)
+        } catch (t: Throwable) {
+            tmp.delete()
+            throw t
         }
-        replaceAtomically(tmp, target)
+    }
+
+    private fun extractMaybeGzipAsset(assetPath: String, target: File) {
+        val tmp = File(target.parentFile, "${target.name}.tmp")
+        try {
+            context.assets.open(assetPath).use { raw ->
+                val buffered = BufferedInputStream(raw, IO_BUFFER_BYTES)
+                buffered.mark(2)
+                val b0 = buffered.read()
+                val b1 = buffered.read()
+                buffered.reset()
+                val isGzip = (b0 == 0x1F && b1 == 0x8B)
+                val source = if (isGzip) {
+                    GZIPInputStream(buffered, IO_BUFFER_BYTES)
+                } else {
+                    buffered
+                }
+                source.use { input ->
+                    BufferedOutputStream(FileOutputStream(tmp), IO_BUFFER_BYTES).use { output ->
+                        input.copyTo(output, IO_BUFFER_BYTES)
+                    }
+                }
+            }
+            replaceAtomically(tmp, target)
+        } catch (t: Throwable) {
+            tmp.delete()
+            throw t
+        }
     }
 
     private fun replaceAtomically(tmp: File, target: File) {
-        if (target.exists()) {
-            target.delete()
-        }
         if (!tmp.renameTo(target)) {
-            tmp.copyTo(target, overwrite = true)
-            tmp.delete()
+            if (target.exists()) {
+                target.delete()
+            }
+            if (!tmp.renameTo(target)) {
+                tmp.copyTo(target, overwrite = true)
+                tmp.delete()
+            }
         }
     }
 
