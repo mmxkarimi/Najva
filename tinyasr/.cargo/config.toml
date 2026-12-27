@@ -1,0 +1,4 @@
+[target.armv7-linux-androideabi]
+# tinyasr's ARMv7 kernels (src/kernels.rs, src/lid/gemm.rs) use NEON inline assembly
+# (q0..q15 / d0..d27), which requires +neon on armv7-linux-androideabi (default is vfpv3-d16).
+rustflags = ["-C", "target-feature=+neon"]

@@ -22,6 +22,14 @@ object KeyboardSetupHelper {
             info.packageName == packageName && info.serviceName == IME_SERVICE_CLASS
         }
 
+        return KeyboardSetupState(
+            isEnabled = isEnabled,
+            isSelected = isSelected(context),
+        )
+    }
+
+    fun isSelected(context: Context): Boolean {
+        val packageName = context.packageName
         val defaultIme = runCatching {
             Settings.Secure.getString(
                 context.contentResolver,
@@ -29,13 +37,8 @@ object KeyboardSetupHelper {
             )
         }.getOrNull().orEmpty()
 
-        val isSelected = defaultIme.startsWith("$packageName/") &&
+        return defaultIme.startsWith("$packageName/") &&
             (defaultIme.endsWith(IME_SERVICE_CLASS) || defaultIme.endsWith("NajvaInputMethodService"))
-
-        return KeyboardSetupState(
-            isEnabled = isEnabled,
-            isSelected = isSelected,
-        )
     }
 
     fun openInputMethodSettings(context: Context) {

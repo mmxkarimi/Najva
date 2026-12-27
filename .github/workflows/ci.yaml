@@ -27,15 +27,55 @@ jobs:
       - name: Setup Gradle helper
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Install Android SDK 37 platform
+      - name: Set up Rust toolchain (Android targets)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: armv7-linux-androideabi,aarch64-linux-android,i686-linux-android,x86_64-linux-android
+
+      - name: Cache tinyasr Cargo target
+        uses: actions/cache@v4
+        with:
+          path: tinyasr/target
+          key: ${{ runner.os }}-tinyasr-${{ hashFiles('tinyasr/Cargo.toml', 'tinyasr/build.rs', 'tinyasr/.cargo/config.toml', 'tinyasr/src/**') }}
+          restore-keys: |
+            ${{ runner.os }}-tinyasr-
+
+      - name: Install Android SDK 37 platform and NDK
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.2.13676358"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
 
       - name: Build debug APKs and run unit tests
         run: |
           chmod +x ./gradlew
           ./gradlew assembleDebug testDebugUnitTest --no-daemon --console=plain
+
+      - name: Verify libtinyasr.so in debug APKs
+        run: |
+          apk_dir="app/build/outputs/apk/debug"
+          for abi in x86_64 x86 armeabi-v7a arm64-v8a; do
+            apk=$(ls "$apk_dir"/*-"$abi"-debug.apk 2>/dev/null | head -n 1 || true)
+            if [ -z "$apk" ]; then
+              echo "::error::Missing debug APK for: $abi" >&2
+              exit 1
+            fi
+            if ! unzip -l "$apk" | grep -q "lib/$abi/libtinyasr.so"; then
+              echo "::error::Missing lib/$abi/libtinyasr.so in $apk" >&2
+              exit 1
+            fi
+          done
+          universal=$(ls "$apk_dir"/*-universal-debug.apk 2>/dev/null | head -n 1 || true)
+          if [ -z "$universal" ]; then
+            echo "::error::Missing universal debug APK" >&2
+            exit 1
+          fi
+          for abi in x86_64 x86 armeabi-v7a arm64-v8a; do
+            if ! unzip -l "$universal" | grep -q "lib/$abi/libtinyasr.so"; then
+              echo "::error::Missing lib/$abi/libtinyasr.so in $universal" >&2
+              exit 1
+            fi
+          done
 
       - name: Upload debug APKs
         uses: actions/upload-artifact@v4

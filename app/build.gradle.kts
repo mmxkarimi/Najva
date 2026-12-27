@@ -44,7 +44,8 @@ android {
   buildTypes {
     release {
       isCrunchPngs = false
-      isMinifyEnabled = false
+      isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
@@ -90,6 +91,48 @@ secrets {
 }
 
 googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN }
+
+val tinyAsrDir = rootProject.layout.projectDirectory.dir("tinyasr")
+val tinyAsrAbis = providers.gradleProperty("tinyasr.abis")
+  .map { raw -> raw.split(",").map(String::trim).filter(String::isNotEmpty) }
+  .orElse(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
+val tinyAsrRelease = providers.gradleProperty("tinyasr.profile")
+  .map { !it.equals("debug", ignoreCase = true) }
+  .orElse(true)
+
+androidComponents {
+  onVariants(selector().all()) { variant ->
+    val capName = variant.name.replaceFirstChar { it.uppercase() }
+    val buildTinyAsrTask = tasks.register<BuildTinyAsrNativeLibsTask>(
+      "buildTinyAsr${capName}NativeLibs"
+    ) {
+      group = "build"
+      description = "Builds tinyasr Rust shared library (libtinyasr.so) for Android ABIs (${variant.name})."
+      manifestDir.set(tinyAsrDir)
+      cargoTargetDir.set(tinyAsrDir.dir("target"))
+      rustSources.from(
+        fileTree(tinyAsrDir) {
+          include("src/**", "Cargo.toml", "Cargo.lock", "build.rs", ".cargo/config.toml")
+        }
+      )
+      abis.set(tinyAsrAbis)
+      apiLevel.set(variant.minSdk.apiLevel)
+      releaseProfile.set(tinyAsrRelease)
+      sdkDirectory.set(sdkComponents.sdkDirectory)
+      localPropertiesFile.set(rootProject.layout.projectDirectory.file("local.properties"))
+      ndkDirOverride.set(providers.gradleProperty("tinyasr.ndkDir"))
+      envAndroidNdkHome.set(providers.environmentVariable("ANDROID_NDK_HOME"))
+      envAndroidNdkRoot.set(providers.environmentVariable("ANDROID_NDK_ROOT"))
+      envNdkHome.set(providers.environmentVariable("NDK_HOME"))
+      cargoOverride.set(providers.gradleProperty("tinyasr.cargo"))
+      envCargo.set(providers.environmentVariable("CARGO"))
+    }
+    variant.sources.jniLibs?.addGeneratedSourceDirectory(
+      buildTinyAsrTask,
+      BuildTinyAsrNativeLibsTask::outputJniLibsDir,
+    )
+  }
+}
 
 // Some unused dependencies are commented out below instead of being removed.
 // This makes it easy to add them back in the future if needed.

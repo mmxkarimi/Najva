@@ -23,6 +23,7 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.example.MainActivity
+import com.example.data.KeyboardSetupHelper
 import com.example.data.NajvaPreferences
 import com.example.data.NajvaPreferencesRepository
 import com.example.ui.theme.NajvaTheme
@@ -52,6 +53,7 @@ class NajvaInputMethodService :
 
     private var currentPrefs by mutableStateOf(NajvaPreferences())
     private var isListeningMockup by mutableStateOf(false)
+    private var isSwitchingInputMethod = false
 
     override val lifecycle: Lifecycle
         get() = lifecycleRegistry
@@ -105,8 +107,7 @@ class NajvaInputMethodService :
                             }
                         },
                         onSwitchKeyboard = {
-                            val imm = getSystemService(InputMethodManager::class.java)
-                            imm?.showInputMethodPicker()
+                            switchToNextIme(fallbackToPicker = true)
                         },
                         onOpenSettings = {
                             val intent = Intent(this@NajvaInputMethodService, MainActivity::class.java).apply {
@@ -123,6 +124,7 @@ class NajvaInputMethodService :
     }
 
     override fun onWindowShown() {
+        isSwitchingInputMethod = false
         super.onWindowShown()
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
@@ -133,6 +135,12 @@ class NajvaInputMethodService :
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
         super.onWindowHidden()
+
+        val alreadySwitching = isSwitchingInputMethod
+        isSwitchingInputMethod = false
+        if (!alreadySwitching && KeyboardSetupHelper.isSelected(this)) {
+            switchToNextIme(fallbackToPicker = false)
+        }
     }
 
     override fun onFinishInput() {
@@ -145,6 +153,19 @@ class NajvaInputMethodService :
         store.clear()
         serviceScope.cancel()
         super.onDestroy()
+    }
+
+    private fun switchToNextIme(fallbackToPicker: Boolean): Boolean {
+        isSwitchingInputMethod = true
+        val switched = runCatching { switchToNextInputMethod(false) }.getOrDefault(false)
+        if (!switched) {
+            isSwitchingInputMethod = false
+            if (fallbackToPicker) {
+                val imm = getSystemService(InputMethodManager::class.java)
+                imm?.showInputMethodPicker()
+            }
+        }
+        return switched
     }
 
     private fun performBackspace() {

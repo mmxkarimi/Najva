@@ -19,3 +19,4 @@ debug.keystore
 
 .secrets
 .vs/
+/tinyasr/target
