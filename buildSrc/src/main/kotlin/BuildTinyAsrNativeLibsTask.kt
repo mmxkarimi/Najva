@@ -11,7 +11,6 @@ import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Internal
-import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
@@ -47,35 +46,27 @@ abstract class BuildTinyAsrNativeLibsTask : DefaultTask() {
   @get:Input
   abstract val releaseProfile: Property<Boolean>
 
-  @get:Optional
   @get:Internal
   abstract val sdkDirectory: DirectoryProperty
 
-  @get:Optional
   @get:Internal
   abstract val localPropertiesFile: RegularFileProperty
 
-  @get:Optional
   @get:Internal
   abstract val ndkDirOverride: Property<String>
 
-  @get:Optional
   @get:Internal
   abstract val envAndroidNdkHome: Property<String>
 
-  @get:Optional
   @get:Internal
   abstract val envAndroidNdkRoot: Property<String>
 
-  @get:Optional
   @get:Internal
   abstract val envNdkHome: Property<String>
 
-  @get:Optional
   @get:Internal
   abstract val cargoOverride: Property<String>
 
-  @get:Optional
   @get:Internal
   abstract val envCargo: Property<String>
 
