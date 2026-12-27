@@ -71,7 +71,7 @@ android {
     buildConfig = true
   }
   androidResources {
-    noCompress += listOf("gzip", "onnx")
+    noCompress += listOf("onnx")
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
   dependenciesInfo {

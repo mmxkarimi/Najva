@@ -1,11 +1,9 @@
 package com.example.asr
 
 import android.content.Context
-import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
-import java.util.zip.GZIPInputStream
 
 data class ModelPaths(
     val vadPath: String,
@@ -15,8 +13,12 @@ data class ModelPaths(
 )
 
 /**
- * Extracts and decompresses bundled offline ASR/VAD/LID weights into `noBackupFilesDir/models/`
- * so `tinyasr` can stream `.tzf` files directly from disk with minimal peak RAM usage.
+ * Extracts bundled offline ASR/VAD/LID weights into `noBackupFilesDir/models/` so `tinyasr` can
+ * stream `.tzf` files directly from disk with minimal peak RAM usage.
+ *
+ * AAPT2 automatically decompresses `.gz` assets and strips the `.gz` suffix during APK packaging,
+ * so the packaged assets are read as uncompressed `silero_vad.onnx`, `tinylid.bin`, `en-fa.tzf`,
+ * and `fa.tzf`.
  */
 class ModelStorage(private val context: Context) {
 
@@ -39,10 +41,10 @@ class ModelStorage(private val context: Context) {
             faFile.isFile && faFile.length() > 0L
 
         if (!allPresent) {
-            extractRawAsset("models/silero_vad.onnx", vadFile)
-            extractMaybeGzipAsset("models/tinylid.bin.gzip", lidFile)
-            extractMaybeGzipAsset("models/en-fa.tzf.gzip", enFaFile)
-            extractMaybeGzipAsset("models/fa.tzf.gzip", faFile)
+            extractAsset("models/silero_vad.onnx", vadFile)
+            extractAsset("models/tinylid.bin", lidFile)
+            extractAsset("models/en-fa.tzf", enFaFile)
+            extractAsset("models/fa.tzf", faFile)
             stamp.writeText(MODEL_VERSION)
         }
 
@@ -54,40 +56,12 @@ class ModelStorage(private val context: Context) {
         )
     }
 
-    private fun extractRawAsset(assetPath: String, target: File) {
+    private fun extractAsset(assetPath: String, target: File) {
         val tmp = File(target.parentFile, "${target.name}.tmp")
         try {
             context.assets.open(assetPath).use { input ->
                 BufferedOutputStream(FileOutputStream(tmp), IO_BUFFER_BYTES).use { output ->
                     input.copyTo(output, IO_BUFFER_BYTES)
-                }
-            }
-            replaceAtomically(tmp, target)
-        } catch (t: Throwable) {
-            tmp.delete()
-            throw t
-        }
-    }
-
-    private fun extractMaybeGzipAsset(assetPath: String, target: File) {
-        val tmp = File(target.parentFile, "${target.name}.tmp")
-        try {
-            context.assets.open(assetPath).use { raw ->
-                val buffered = BufferedInputStream(raw, IO_BUFFER_BYTES)
-                buffered.mark(2)
-                val b0 = buffered.read()
-                val b1 = buffered.read()
-                buffered.reset()
-                val isGzip = (b0 == 0x1F && b1 == 0x8B)
-                val source = if (isGzip) {
-                    GZIPInputStream(buffered, IO_BUFFER_BYTES)
-                } else {
-                    buffered
-                }
-                source.use { input ->
-                    BufferedOutputStream(FileOutputStream(tmp), IO_BUFFER_BYTES).use { output ->
-                        input.copyTo(output, IO_BUFFER_BYTES)
-                    }
                 }
             }
             replaceAtomically(tmp, target)
