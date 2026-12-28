@@ -10,11 +10,11 @@
 -keep class com.mikepenz.aboutlibraries.entity.** { *; }
 
 # Keep NajvaViewModel's Application constructor used reflectively by AndroidViewModelFactory.
--keep class com.example.ui.NajvaViewModel {
+-keep class ir.mmxkarimi.najva.ui.NajvaViewModel {
     public <init>(android.app.Application);
 }
 
 # Keep JNI native methods in TinyAsrNative (loaded from libtinyasr.so).
--keep class com.example.asr.TinyAsrNative {
+-keep class ir.mmxkarimi.najva.asr.TinyAsrNative {
     native <methods>;
 }

@@ -1,4 +1,4 @@
-//! Zero-dependency Android JNI bridge for `com.example.asr.TinyAsrNative`.
+//! Zero-dependency Android JNI bridge for `ir.mmxkarimi.najva.asr.TinyAsrNative`.
 //! Compiled directly into `libtinyasr.so` on Android targets (`std` + `c-api`).
 #![allow(unsafe_code)]
 
@@ -134,7 +134,7 @@ fn pin_current_thread_to_big_cores() -> i32 {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn Java_com_example_asr_TinyAsrNative_nativeVersion(
+pub extern "C" fn Java_ir_mmxkarimi_najva_asr_TinyAsrNative_nativeVersion(
     _env: JniEnv,
     _thiz: JObject,
 ) -> JInt {
@@ -142,7 +142,7 @@ pub extern "C" fn Java_com_example_asr_TinyAsrNative_nativeVersion(
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn Java_com_example_asr_TinyAsrNative_nativePinToBigCores(
+pub extern "C" fn Java_ir_mmxkarimi_najva_asr_TinyAsrNative_nativePinToBigCores(
     _env: JniEnv,
     _thiz: JObject,
 ) -> JInt {
@@ -150,7 +150,7 @@ pub extern "C" fn Java_com_example_asr_TinyAsrNative_nativePinToBigCores(
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn Java_com_example_asr_TinyAsrNative_nativeLoadModels(
+pub unsafe extern "C" fn Java_ir_mmxkarimi_najva_asr_TinyAsrNative_nativeLoadModels(
     env: JniEnv,
     _thiz: JObject,
     asr_path: JString,
@@ -175,7 +175,7 @@ pub unsafe extern "C" fn Java_com_example_asr_TinyAsrNative_nativeLoadModels(
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn Java_com_example_asr_TinyAsrNative_nativeFreeModels(
+pub unsafe extern "C" fn Java_ir_mmxkarimi_najva_asr_TinyAsrNative_nativeFreeModels(
     _env: JniEnv,
     _thiz: JObject,
     models_ptr: JLong,
@@ -187,7 +187,7 @@ pub unsafe extern "C" fn Java_com_example_asr_TinyAsrNative_nativeFreeModels(
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn Java_com_example_asr_TinyAsrNative_nativeSessionNew(
+pub unsafe extern "C" fn Java_ir_mmxkarimi_najva_asr_TinyAsrNative_nativeSessionNew(
     env: JniEnv,
     _thiz: JObject,
     models_ptr: JLong,
@@ -216,7 +216,7 @@ pub unsafe extern "C" fn Java_com_example_asr_TinyAsrNative_nativeSessionNew(
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn Java_com_example_asr_TinyAsrNative_nativeSessionPush(
+pub unsafe extern "C" fn Java_ir_mmxkarimi_najva_asr_TinyAsrNative_nativeSessionPush(
     env: JniEnv,
     _thiz: JObject,
     session_ptr: JLong,
@@ -236,7 +236,7 @@ pub unsafe extern "C" fn Java_com_example_asr_TinyAsrNative_nativeSessionPush(
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn Java_com_example_asr_TinyAsrNative_nativeSessionFinish(
+pub unsafe extern "C" fn Java_ir_mmxkarimi_najva_asr_TinyAsrNative_nativeSessionFinish(
     env: JniEnv,
     _thiz: JObject,
     session_ptr: JLong,
@@ -250,7 +250,7 @@ pub unsafe extern "C" fn Java_com_example_asr_TinyAsrNative_nativeSessionFinish(
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn Java_com_example_asr_TinyAsrNative_nativeSessionFree(
+pub unsafe extern "C" fn Java_ir_mmxkarimi_najva_asr_TinyAsrNative_nativeSessionFree(
     _env: JniEnv,
     _thiz: JObject,
     session_ptr: JLong,
@@ -262,7 +262,7 @@ pub unsafe extern "C" fn Java_com_example_asr_TinyAsrNative_nativeSessionFree(
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn Java_com_example_asr_TinyAsrNative_nativeLidLoadFile(
+pub unsafe extern "C" fn Java_ir_mmxkarimi_najva_asr_TinyAsrNative_nativeLidLoadFile(
     env: JniEnv,
     _thiz: JObject,
     lid_path: JString,
@@ -291,7 +291,7 @@ pub unsafe extern "C" fn Java_com_example_asr_TinyAsrNative_nativeLidLoadFile(
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn Java_com_example_asr_TinyAsrNative_nativeLidDetect(
+pub unsafe extern "C" fn Java_ir_mmxkarimi_najva_asr_TinyAsrNative_nativeLidDetect(
     env: JniEnv,
     _thiz: JObject,
     lid_ptr: JLong,
@@ -320,7 +320,7 @@ pub unsafe extern "C" fn Java_com_example_asr_TinyAsrNative_nativeLidDetect(
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn Java_com_example_asr_TinyAsrNative_nativeLidFree(
+pub unsafe extern "C" fn Java_ir_mmxkarimi_najva_asr_TinyAsrNative_nativeLidFree(
     _env: JniEnv,
     _thiz: JObject,
     lid_ptr: JLong,

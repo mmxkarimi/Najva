@@ -31,6 +31,7 @@
     <string name="about_bilingual_name">Whisper · زمزمه</string>
     <string name="about_mission">نجوا برای تجربه‌ای آرام، ساده و بدون شلوغی در تایپ صوتی طراحی شده است تا بتوانید بی‌درنگ بین فارسی و انگلیسی جابه‌جا شوید.</string>
     <string name="about_version_label">نسخه</string>
+    <string name="about_source_code_label">کد منبع</string>
     <string name="about_licenses_label">مجوزهای متن‌باز</string>
 
     <!-- Open Source Licenses Screen -->

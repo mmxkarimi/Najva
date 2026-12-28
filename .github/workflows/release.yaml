@@ -115,7 +115,7 @@ jobs:
           SIGNING_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           SIGNING_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
-      - name: Collect APKs and create SHA-256 files
+      - name: Collect APKs
         id: collect
         run: |
           # Adjust path if your module uses a different name than app/
@@ -151,23 +151,15 @@ jobs:
             exit 1
           fi
 
-          # One .sha256 file per APK (works with: sha256sum -c file.apk.sha256)
-          cd dist
-          for f in *.apk; do
-            sha256sum "$f" > "$f.sha256"
-          done
-
           echo "Files ready:"
-          ls -l
-          cat *.sha256
+          ls -l dist
 
-      - name: Upload APKs and checksums (for debugging / downloads)
+      - name: Upload APKs (for debugging / downloads)
         uses: actions/upload-artifact@v4
         with:
           name: release-apks
           path: |
             dist/*.apk
-            dist/*.sha256
 
       # Tag releases from the app's versionName (e.g. v2.0.0) instead of the branch name,
       # which would otherwise create a tag literally called "master".
@@ -191,7 +183,6 @@ jobs:
           generate_release_notes: true
           files: |
             dist/*.apk
-            dist/*.sha256
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
